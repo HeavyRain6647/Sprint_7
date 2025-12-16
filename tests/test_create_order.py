@@ -1,18 +1,14 @@
 import pytest
 import requests
-import json
 import allure
-from data import Urls
+from urls import Urls
 
 @allure.suite('Создание заказа')
 class TestCreateOrder:
 
     @allure.title('Создание заказа с разными цветами')
     @pytest.mark.parametrize("color", [
-        ["BLACK"],
-        ["GREY"],
-        ["BLACK", "GREY"],
-        []
+        ["BLACK"], ["GREY"], ["BLACK", "GREY"], []
     ])
     def test_create_order(self, color):
         payload = {
@@ -27,8 +23,8 @@ class TestCreateOrder:
             "color": color
         }
         
-        # json=payload автоматически ставит нужный заголовок Content-Type
-        response = requests.post(Urls.ORDERS, json=payload) 
+        with allure.step('Запрос на создание заказа'):
+            response = requests.post(Urls.ORDERS, json=payload)
         
         assert response.status_code == 201
         assert "track" in response.json()

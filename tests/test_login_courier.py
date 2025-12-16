@@ -1,7 +1,8 @@
 import pytest
 import requests
 import allure
-from data import Urls, ErrorMessages
+from urls import Urls
+from data import ErrorMessages
 
 @allure.suite('Логин курьера')
 class TestLoginCourier:
@@ -12,7 +13,8 @@ class TestLoginCourier:
             "login": courier_data["login"],
             "password": courier_data["password"]
         }
-        response = requests.post(Urls.LOGIN_COURIER, data=payload)
+        with allure.step('Запрос на логин'):
+            response = requests.post(Urls.LOGIN_COURIER, data=payload)
         
         assert response.status_code == 200
         assert "id" in response.json()
@@ -23,7 +25,8 @@ class TestLoginCourier:
             "login": courier_data["login"],
             "password": "wrong_password"
         }
-        response = requests.post(Urls.LOGIN_COURIER, data=payload)
+        with allure.step('Запрос на логин с неверным паролем'):
+            response = requests.post(Urls.LOGIN_COURIER, data=payload)
         
         assert response.status_code == 404
         assert response.json()['message'] == ErrorMessages.account_not_found
@@ -35,9 +38,10 @@ class TestLoginCourier:
             "login": courier_data["login"],
             "password": courier_data["password"]
         }
-        payload.pop(missing_field) # Удаляем поле
+        payload.pop(missing_field)
         
-        response = requests.post(Urls.LOGIN_COURIER, data=payload)
+        with allure.step(f'Запрос на логин без поля {missing_field}'):
+            response = requests.post(Urls.LOGIN_COURIER, data=payload)
         
         assert response.status_code == 400
         assert response.json()['message'] == ErrorMessages.login_missing_data
@@ -45,7 +49,9 @@ class TestLoginCourier:
     @allure.title('Авторизация под несуществующим пользователем')
     def test_login_non_existent_user(self):
         payload = {"login": "non_exist_user_123", "password": "123"}
-        response = requests.post(Urls.LOGIN_COURIER, data=payload)
+        
+        with allure.step('Запрос на логин несуществующего пользователя'):
+            response = requests.post(Urls.LOGIN_COURIER, data=payload)
         
         assert response.status_code == 404
         assert response.json()['message'] == ErrorMessages.account_not_found
